@@ -40,7 +40,15 @@ export default defineConfig([
   {
     files: ["**/*.mjs", "**/*.js"],
     extends: [tseslint.configs.disableTypeChecked],
+    languageOptions: {
+      globals: {
+        console: "readonly",
+        process: "readonly",
+        performance: "readonly",
+      },
+    },
   },
+
   {
     files: ["tests/**/*.ts"],
     extends: [playwright.configs["flat/recommended"]],

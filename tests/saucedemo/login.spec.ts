@@ -4,20 +4,21 @@ import { env } from "../../src/config/env";
 //import { TAGS } from '../../src/config/tags';
 
 // Login tests must start logged out, so they ignore the saved session.
-test.use({ storageState: { cookies: [], origins: [] } });
+test.use({ storageState: { cookies: [], origins: [] }, uiLogin: false });
 
-test.describe('Login', { tag: '@regression' }, () => {
+test.describe("Login", { tag: "@regression" }, () => {
   test.beforeEach(async ({ loginPage }) => {
     await loginPage.goto();
   });
 
-   test('standard user can log in and sees the product list',
-    { tag: '@smoke' },
+  test(
+    "standard user can log in and sees the product list",
+    { tag: "@smoke" },
     async ({ page, loginPage, inventoryPage }) => {
       await loginPage.login(USERS.standard, env.saucedemo.password);
 
       await expect(page).toHaveURL(/\/inventory\.html$/);
-      await expect(inventoryPage.title).toHaveText('Products');
+      await expect(inventoryPage.title).toHaveText("Products");
     },
   );
 

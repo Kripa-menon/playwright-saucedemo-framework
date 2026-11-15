@@ -1,4 +1,4 @@
-import { test as base } from "@playwright/test";
+import { test as base, expect } from "@playwright/test";
 import { LoginPage } from "../pages/LoginPage";
 import { InventoryPage } from "../pages/InventoryPage";
 import { CartPage } from "../pages/CartPage";
@@ -6,6 +6,14 @@ import { CheckoutInfoPage } from "../pages/CheckoutInfoPage";
 import { CheckoutOverviewPage } from "../pages/CheckoutOverviewPage";
 import { CheckoutCompletePage } from "../pages/CheckoutCompletePage";
 import { PRODUCTS } from "../data/products";
+import { USERS } from "../data/users";
+import { env } from "../config/env";
+
+/** Options can be set per project in playwright.config.ts or per file with test.use(). */
+export type SauceDemoOptions = {
+  /** When true, every test logs in through the UI instead of using the saved session. */
+  uiLogin: boolean;
+};
 
 type SauceDemoFixtures = {
   loginPage: LoginPage;
@@ -15,6 +23,7 @@ type SauceDemoFixtures = {
   checkoutOverviewPage: CheckoutOverviewPage;
   checkoutCompletePage: CheckoutCompletePage;
   cartWithBackpack: CartPage;
+  autoLogin: void;
 };
 
 /**
@@ -22,7 +31,22 @@ type SauceDemoFixtures = {
  * A fixture is created only when a test asks for it by name,
  * and each test gets its own fresh instance.
  */
-export const test = base.extend<SauceDemoFixtures>({
+export const test = base.extend<SauceDemoFixtures & SauceDemoOptions>({
+  uiLogin: [false, { option: true }],
+
+  /** Runs before every test automatically. Only does something when uiLogin is on. */
+  autoLogin: [
+    async ({ uiLogin, loginPage }, use) => {
+      if (uiLogin) {
+        await loginPage.goto();
+        await loginPage.login(USERS.standard, env.saucedemo.password);
+        await expect(loginPage.page).toHaveURL(/\/inventory\.html$/);
+      }
+      await use();
+    },
+    { auto: true },
+  ],
+
   loginPage: async ({ page }, use) => {
     await use(new LoginPage(page));
   },
@@ -41,6 +65,8 @@ export const test = base.extend<SauceDemoFixtures>({
   checkoutCompletePage: async ({ page }, use) => {
     await use(new CheckoutCompletePage(page));
   },
+
+  /** A cart page that already contains the backpack. Builds on two other fixtures. */
   cartWithBackpack: async ({ inventoryPage, cartPage }, use) => {
     await inventoryPage.goto();
     await inventoryPage.addToCart(PRODUCTS.backpack.name);
@@ -49,4 +75,4 @@ export const test = base.extend<SauceDemoFixtures>({
   },
 });
 
-export { expect } from "@playwright/test";
+export { expect };
