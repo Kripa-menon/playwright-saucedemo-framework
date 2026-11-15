@@ -5,7 +5,7 @@ import { CartPage } from "../pages/CartPage";
 import { CheckoutInfoPage } from "../pages/CheckoutInfoPage";
 import { CheckoutOverviewPage } from "../pages/CheckoutOverviewPage";
 import { CheckoutCompletePage } from "../pages/CheckoutCompletePage";
-import { PRODUCTS } from '../data/products';
+import { PRODUCTS } from "../data/products";
 
 type SauceDemoFixtures = {
   loginPage: LoginPage;
@@ -14,8 +14,7 @@ type SauceDemoFixtures = {
   checkoutInfoPage: CheckoutInfoPage;
   checkoutOverviewPage: CheckoutOverviewPage;
   checkoutCompletePage: CheckoutCompletePage;
-  cartWithBackpack:CartPage
-  
+  cartWithBackpack: CartPage;
 };
 
 /**

@@ -41,5 +41,18 @@ export default defineConfig([
     files: ["**/*.mjs", "**/*.js"],
     extends: [tseslint.configs.disableTypeChecked],
   },
+  {
+    files: ["tests/**/*.ts"],
+    extends: [playwright.configs["flat/recommended"]],
+    rules: {
+      "playwright/no-wait-for-timeout": "error",
+      "playwright/no-force-option": "warn",
+      "playwright/prefer-web-first-assertions": "error",
+      "playwright/valid-test-tags": [
+        "error",
+        { allowedTags: ["@smoke", "@regression"] },
+      ],
+    },
+  },
   prettier,
 ]);

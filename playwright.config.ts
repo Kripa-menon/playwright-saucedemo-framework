@@ -17,7 +17,11 @@ export default defineConfig({
   use: {
     baseURL: env.saucedemo.baseUrl,
     testIdAttribute: "data-test",
-    trace: "on-first-retry",
+    // Evidence for failures. Locally there are no retries, so keep traces of failed tests;
+    // in CI, record a trace only when a test is retried (cheaper, still catches flaky tests).
+    trace: isCI ? "on-first-retry" : "retain-on-failure",
+    screenshot: "only-on-failure",
+    video: "retain-on-failure",
   },
 
   projects: [

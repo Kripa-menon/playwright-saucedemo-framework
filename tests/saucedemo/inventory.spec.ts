@@ -2,16 +2,20 @@ import { test, expect } from "../../src/fixtures/test-fixtures";
 import { ALL_PRODUCTS, PRODUCTS } from "../../src/data/products";
 import { formatPrice } from "../../src/utils/money";
 
-test.describe("Inventory", () => {
+test.describe("Inventory", { tag: "@regression" }, () => {
   test.beforeEach(async ({ inventoryPage }) => {
     // Already logged in through the saved session: go straight to the page.
     await inventoryPage.goto();
     await expect(inventoryPage.title).toHaveText("Products");
   });
 
-  test("shows all six products", async ({ inventoryPage }) => {
-    await expect(inventoryPage.items).toHaveCount(ALL_PRODUCTS.length);
-  });
+  test(
+    "shows all six products",
+    { tag: "@smoke" },
+    async ({ inventoryPage }) => {
+      await expect(inventoryPage.items).toHaveCount(ALL_PRODUCTS.length);
+    },
+  );
 
   test("sorts products by name Z to A", async ({ inventoryPage }) => {
     const expectedNames = ALL_PRODUCTS.map((p) => p.name).sort((a, b) =>
@@ -43,16 +47,18 @@ test.describe("Inventory", () => {
     await expect(inventoryPage.itemPrices).toHaveText(expectedPrices);
   });
 
-  test("adding a product updates the cart badge and button", async ({
-    inventoryPage,
-  }) => {
-    const card = inventoryPage.productCard(PRODUCTS.backpack.name);
+  test(
+    "adding a product updates the cart badge and button",
+    { tag: "@smoke" },
+    async ({ inventoryPage }) => {
+      const card = inventoryPage.productCard(PRODUCTS.backpack.name);
 
-    await inventoryPage.addToCart(PRODUCTS.backpack.name);
+      await inventoryPage.addToCart(PRODUCTS.backpack.name);
 
-    await expect(inventoryPage.header.cartBadge).toHaveText("1");
-    await expect(card.getByRole("button", { name: "Remove" })).toBeVisible();
-  });
+      await expect(inventoryPage.header.cartBadge).toHaveText("1");
+      await expect(card.getByRole("button", { name: "Remove" })).toBeVisible();
+    },
+  );
 
   test("removing the only product hides the cart badge", async ({
     inventoryPage,
