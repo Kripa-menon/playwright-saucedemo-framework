@@ -7,3 +7,7 @@ export function formatPrice(amount: number): string {
 export function roundToCents(amount: number): number {
   return Math.round(amount * 100) / 100;
 }
+/** Reads a displayed price back into a number, e.g. "$29.99" -> 29.99. */
+export function parsePrice(text: string): number {
+  return Number(text.replace('$', ''));
+}

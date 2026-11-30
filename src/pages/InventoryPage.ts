@@ -11,6 +11,7 @@ export class InventoryPage {
   readonly items: Locator;
   readonly itemNames: Locator;
   readonly itemPrices: Locator;
+  readonly itemImages: Locator;
   readonly sortDropdown: Locator;
 
   constructor(page: Page) {
@@ -20,6 +21,7 @@ export class InventoryPage {
     this.items = page.getByTestId("inventory-item");
     this.itemNames = page.getByTestId("inventory-item-name");
     this.itemPrices = page.getByTestId("inventory-item-price");
+    this.itemImages = this.items.getByRole("img");
     this.sortDropdown = page.getByTestId("product-sort-container");
   }
 

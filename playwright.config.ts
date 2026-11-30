@@ -17,6 +17,13 @@ const authUse = useStorageState
   : { uiLogin: true };
 const authDependencies = useStorageState ? ["setup"] : [];
 
+/**
+ * The user matrix (Phase 6) tests behaviour per user, not per browser, so it runs on Chromium only.
+ * It needs saved sessions for every user, and it is left out of benchmark runs so the
+ * benchmark keeps measuring the same 18 tests.
+ */
+const runUserMatrix = useStorageState && !isBenchmark;
+
 const browsers = [
   { name: "chromium", device: devices["Desktop Chrome"] },
   { name: "firefox", device: devices["Desktop Firefox"] },
@@ -43,11 +50,22 @@ export default defineConfig<SauceDemoOptions>({
   },
 
   projects: [
-    ...(useStorageState ? [{ name: "setup", testMatch: /.*\.setup\.ts/ }] : []),
-    ...browsers.map(({ name, device }) => ({
-      name,
-      use: { ...device, ...authUse },
-      dependencies: authDependencies,
-    })),
+    ...(useStorageState
+      ? [{ name: "setup", testMatch: /auth\.setup\.ts/ }]
+      : []),
+    ...(runUserMatrix
+      ? [{ name: "setup-users", testMatch: /users\.setup\.ts/ }]
+      : []),
+    ...browsers.map(({ name, device }) => {
+      const withUserMatrix = runUserMatrix && name === "chromium";
+      return {
+        name,
+        use: { ...device, ...authUse },
+        dependencies: withUserMatrix
+          ? [...authDependencies, "setup-users"]
+          : authDependencies,
+        testIgnore: withUserMatrix ? undefined : /user-matrix\.spec\.ts/,
+      };
+    }),
   ],
 });

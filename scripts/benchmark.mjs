@@ -10,30 +10,30 @@
  * Usage:  npm run benchmark            (3 runs per scenario)
  *         BENCHMARK_RUNS=5 npm run benchmark
  */
-import { spawnSync } from 'node:child_process';
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 
 const RUNS = Number(process.env.BENCHMARK_RUNS ?? 3);
-const PLAYWRIGHT_CLI = path.join('node_modules', 'playwright', 'cli.js');
-const RESULTS_FILE = path.join('docs', 'benchmark-results.md');
+const PLAYWRIGHT_CLI = path.join("node_modules", "playwright", "cli.js");
+const RESULTS_FILE = path.join("docs", "benchmark-results.md");
 
 const scenarios = [
   {
-    name: 'Serial (1 worker), UI login in every test',
-    args: ['--workers=1'],
-    env: { AUTH_MODE: 'ui' },
+    name: "Serial (1 worker), UI login in every test",
+    args: ["--workers=1"],
+    env: { AUTH_MODE: "ui" },
   },
   {
-    name: 'Parallel (default workers), UI login in every test',
+    name: "Parallel (default workers), UI login in every test",
     args: [],
-    env: { AUTH_MODE: 'ui' },
+    env: { AUTH_MODE: "ui" },
   },
   {
-    name: 'Parallel + storage state (log in once)',
+    name: "Parallel + storage state (log in once)",
     args: [],
-    env: { AUTH_MODE: 'storage' },
+    env: { AUTH_MODE: "storage" },
   },
 ];
 
@@ -41,8 +41,17 @@ function runOnce(scenario) {
   const start = performance.now();
   const result = spawnSync(
     process.execPath,
-    [PLAYWRIGHT_CLI, 'test', '--project=chromium', '--reporter=dot', ...scenario.args],
-    { stdio: 'inherit', env: { ...process.env, BENCHMARK: '1', ...scenario.env } },
+    [
+      PLAYWRIGHT_CLI,
+      "test",
+      "--project=chromium",
+      "--reporter=dot",
+      ...scenario.args,
+    ],
+    {
+      stdio: "inherit",
+      env: { ...process.env, BENCHMARK: "1", ...scenario.env },
+    },
   );
   const seconds = (performance.now() - start) / 1000;
 
@@ -57,7 +66,9 @@ function runOnce(scenario) {
 function median(values) {
   const sorted = [...values].sort((a, b) => a - b);
   const middle = Math.floor(sorted.length / 2);
-  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+  return sorted.length % 2
+    ? sorted[middle]
+    : (sorted[middle - 1] + sorted[middle]) / 2;
 }
 
 const results = [];
@@ -73,29 +84,29 @@ for (const scenario of scenarios) {
 const baseline = results[0].median;
 const rows = results.map((r) => ({
   Scenario: r.scenario,
-  'Median (s)': r.median.toFixed(1),
-  'Fastest (s)': Math.min(...r.times).toFixed(1),
-  'Slowest (s)': Math.max(...r.times).toFixed(1),
-  'vs serial': `${((1 - r.median / baseline) * 100).toFixed(0)}% faster`,
+  "Median (s)": r.median.toFixed(1),
+  "Fastest (s)": Math.min(...r.times).toFixed(1),
+  "Slowest (s)": Math.max(...r.times).toFixed(1),
+  "vs serial": `${((1 - r.median / baseline) * 100).toFixed(0)}% faster`,
 }));
 
-console.log('\nResults (Chromium only, artifacts off):');
+console.log("\nResults (Chromium only, artifacts off):");
 console.table(rows);
 
 const header = Object.keys(rows[0]);
 const markdown = [
-  '# Benchmark results',
-  '',
+  "# Benchmark results",
+  "",
   `- Date: ${new Date().toISOString().slice(0, 10)}`,
-  `- Machine: ${os.cpus()[0]?.model.trim() ?? 'unknown CPU'}, ${os.availableParallelism()} logical cores, ${os.platform()}`,
+  `- Machine: ${os.cpus()[0]?.model.trim() ?? "unknown CPU"}, ${os.availableParallelism()} logical cores, ${os.platform()}`,
   `- Runs per scenario: ${RUNS} (median reported)`,
-  '- Browser: Chromium only; screenshots, video and traces off',
-  '',
-  `| ${header.join(' | ')} |`,
-  `| ${header.map(() => '---').join(' | ')} |`,
-  ...rows.map((row) => `| ${header.map((h) => row[h]).join(' | ')} |`),
-  '',
-].join('\n');
+  "- Browser: Chromium only; screenshots, video and traces off",
+  "",
+  `| ${header.join(" | ")} |`,
+  `| ${header.map(() => "---").join(" | ")} |`,
+  ...rows.map((row) => `| ${header.map((h) => row[h]).join(" | ")} |`),
+  "",
+].join("\n");
 
 fs.mkdirSync(path.dirname(RESULTS_FILE), { recursive: true });
 fs.writeFileSync(RESULTS_FILE, markdown);
