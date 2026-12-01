@@ -7,7 +7,7 @@ import {
 import { ALL_PRODUCTS, PRODUCTS } from "../../src/data/products";
 import { DEFAULT_CUSTOMER } from "../../src/data/customers";
 import { storageStateFor } from "../../src/config/paths";
-import { formatPrice, parsePrice } from '../../src/utils/money';
+import { formatPrice, parsePrice } from "../../src/utils/money";
 
 /** Products in the page's default order (name A to Z). */
 const PRODUCTS_A_TO_Z = [...ALL_PRODUCTS].sort((a, b) =>
@@ -59,18 +59,20 @@ for (const profile of USER_PROFILES) {
         expect(new Set(imageSources).size).toBe(ALL_PRODUCTS.length);
       });
 
-      test('sorting by price low to high works', async ({ inventoryPage }) => {
-      expectKnownIssue(profile, 'sorting');
-        await inventoryPage.sortBy('lohi');
+      test("sorting by price low to high works", async ({ inventoryPage }) => {
+        expectKnownIssue(profile, "sorting");
+        await inventoryPage.sortBy("lohi");
 
-      // Check the order only, not the exact prices: wrong prices are the catalog test's job.
-      await expect(inventoryPage.itemPrices).toHaveCount(ALL_PRODUCTS.length);
-      await expect(async () => {
-        const prices = (await inventoryPage.itemPrices.allTextContents()).map(parsePrice);
-        expect(prices).toEqual([...prices].sort((a, b) => a - b));
-      }).toPass({ timeout: 5_000 });
-    });
-    
+        // Check the order only, not the exact prices: wrong prices are the catalog test's job.
+        await expect(inventoryPage.itemPrices).toHaveCount(ALL_PRODUCTS.length);
+        await expect(async () => {
+          const prices = (await inventoryPage.itemPrices.allTextContents()).map(
+            parsePrice,
+          );
+          expect(prices).toEqual([...prices].sort((a, b) => a - b));
+        }).toPass({ timeout: 5_000 });
+      });
+
       test("every product can be added to the cart", async ({
         inventoryPage,
       }) => {

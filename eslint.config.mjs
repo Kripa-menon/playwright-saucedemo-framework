@@ -58,8 +58,9 @@ export default defineConfig([
       "playwright/prefer-web-first-assertions": "error",
       "playwright/valid-test-tags": [
         "error",
-        { allowedTags: ["@smoke", "@regression"] },
+        { allowedTags: ["@smoke", "@regression", "@visual", "@a11y"] },
       ],
+      "playwright/no-skipped-test": ["warn", { allowConditional: true }],
     },
   },
   prettier,

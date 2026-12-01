@@ -9,5 +9,5 @@ export function roundToCents(amount: number): number {
 }
 /** Reads a displayed price back into a number, e.g. "$29.99" -> 29.99. */
 export function parsePrice(text: string): number {
-  return Number(text.replace('$', ''));
+  return Number(text.replace("$", ""));
 }

@@ -1,4 +1,5 @@
 import { test as base, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
 import { LoginPage } from "../pages/LoginPage";
 import { InventoryPage } from "../pages/InventoryPage";
 import { CartPage } from "../pages/CartPage";
@@ -24,6 +25,7 @@ type SauceDemoFixtures = {
   checkoutCompletePage: CheckoutCompletePage;
   cartWithBackpack: CartPage;
   autoLogin: void;
+  makeAxeBuilder: () => AxeBuilder;
 };
 
 /**
@@ -72,6 +74,18 @@ export const test = base.extend<SauceDemoFixtures & SauceDemoOptions>({
     await inventoryPage.addToCart(PRODUCTS.backpack.name);
     await inventoryPage.header.openCart();
     await use(cartPage);
+  },
+
+  /** A pre-configured axe scanner, so every accessibility test checks the same WCAG rules. */
+  makeAxeBuilder: async ({ page }, use) => {
+    await use(() =>
+      new AxeBuilder({ page }).withTags([
+        "wcag2a",
+        "wcag2aa",
+        "wcag21a",
+        "wcag21aa",
+      ]),
+    );
   },
 });
 

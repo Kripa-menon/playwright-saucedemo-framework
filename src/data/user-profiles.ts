@@ -48,10 +48,10 @@ export const USER_PROFILES: readonly UserProfile[] = [
   },
   {
     username: USERS.visual,
-    description: 'Visual defects (checked properly in Phase 7)',
+    description: "Visual defects (checked properly in Phase 7)",
     knownIssues: {
-      catalog: 'Inventory shows product prices that differ from the catalog',
-      sorting: 'Price (low to high) does not show prices in ascending order',
+      catalog: "Inventory shows product prices that differ from the catalog",
+      sorting: "Price (low to high) does not show prices in ascending order",
     },
   },
 ];
