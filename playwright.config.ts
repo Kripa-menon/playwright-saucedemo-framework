@@ -18,11 +18,19 @@ const authUse = useStorageState
 const authDependencies = useStorageState ? ["setup"] : [];
 
 /**
- * The user matrix (Phase 6) tests behaviour per user, not per browser, so it runs on Chromium only.
- * It needs saved sessions for every user, and it is left out of benchmark runs so the
- * benchmark keeps measuring the same 18 tests.
+ * Specs that run on Chromium only: they test users, visuals and accessibility, not browser
+ * differences. They need sessions for every user (setup-users), and are left out of benchmark
+ * runs so the benchmark keeps measuring the same 18 tests.
  */
-const runUserMatrix = useStorageState && !isBenchmark;
+const CHROMIUM_ONLY_SPECS = [
+  /user-matrix\.spec\.ts/,
+  /visual\.spec\.ts/,
+  /a11y\.spec\.ts/,
+];
+const runChromiumOnlySpecs = useStorageState && !isBenchmark;
+
+/** Automation Exercise tests live in their own folder and run in their own project. */
+const AUTOMATION_EXERCISE_DIR = /automationexercise[\\/]/;
 
 const browsers = [
   { name: "chromium", device: devices["Desktop Chrome"] },
@@ -37,7 +45,12 @@ export default defineConfig<SauceDemoOptions>({
   retries: isCI ? 2 : 0,
   workers: isCI ? 2 : undefined,
   timeout: 30_000,
-  expect: { timeout: 5_000 },
+  expect: {
+    timeout: 5_000,
+    // Allow tiny rendering differences (anti-aliasing) without hiding real changes.
+    toHaveScreenshot: { maxDiffPixelRatio: 0.01 },
+  },
+  // In CI, the 'github' reporter also annotates failures on the commit and pull request.
   reporter: isCI
     ? [["github"], ["list"], ["html", { open: "never" }]]
     : [["list"], ["html", { open: "never" }]],
@@ -55,19 +68,30 @@ export default defineConfig<SauceDemoOptions>({
     ...(useStorageState
       ? [{ name: "setup", testMatch: /auth\.setup\.ts/ }]
       : []),
-    ...(runUserMatrix
+    ...(runChromiumOnlySpecs
       ? [{ name: "setup-users", testMatch: /users\.setup\.ts/ }]
       : []),
     ...browsers.map(({ name, device }) => {
-      const withUserMatrix = runUserMatrix && name === "chromium";
+      const withChromiumOnlySpecs = runChromiumOnlySpecs && name === "chromium";
       return {
         name,
         use: { ...device, ...authUse },
-        dependencies: withUserMatrix
+        dependencies: withChromiumOnlySpecs
           ? [...authDependencies, "setup-users"]
           : authDependencies,
-        testIgnore: withUserMatrix ? undefined : /user-matrix\.spec\.ts/,
+        testIgnore: withChromiumOnlySpecs
+          ? [AUTOMATION_EXERCISE_DIR]
+          : [AUTOMATION_EXERCISE_DIR, ...CHROMIUM_ONLY_SPECS],
       };
     }),
+    {
+      name: "automationexercise",
+      testDir: "./tests/automationexercise",
+      use: {
+        ...devices["Desktop Chrome"],
+        baseURL: env.automationExercise.baseUrl,
+        testIdAttribute: "data-qa",
+      },
+    },
   ],
 });
