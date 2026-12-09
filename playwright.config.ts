@@ -38,7 +38,9 @@ export default defineConfig<SauceDemoOptions>({
   workers: isCI ? 2 : undefined,
   timeout: 30_000,
   expect: { timeout: 5_000 },
-  reporter: [["list"], ["html", { open: "never" }]],
+  reporter: isCI
+    ? [["github"], ["list"], ["html", { open: "never" }]]
+    : [["list"], ["html", { open: "never" }]],
 
   use: {
     baseURL: env.saucedemo.baseUrl,

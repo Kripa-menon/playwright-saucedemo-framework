@@ -1,0 +1,38 @@
+name: Update Linux visual baselines
+
+# Run by hand from the Actions tab. It never commits: you download, review and commit the images.
+on: workflow_dispatch
+
+jobs:
+  baselines:
+    name: Generate Linux baselines (standard_user only)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      SAUCEDEMO_PASSWORD: ${{ secrets.SAUCEDEMO_PASSWORD }}
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      # visual_user's test skips itself while baselines are being updated (see visual.spec.ts).
+      - name: Generate baselines
+        run: npx playwright test --grep @visual --project=chromium --update-snapshots
+
+      - name: Upload the new baseline images
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-visual-baselines
+          path: tests/saucedemo/visual.spec.ts-snapshots/*-linux.png
+          if-no-files-found: error
